@@ -9,7 +9,7 @@
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
-    :root{--sea:#0369a1;--dark:#0f172a;--bg:#f0f7fc;--line:#dbeafe;--ok:#059669;--err:#c81e1e}
+    :root{--sea:#0369a1;--dark:#0f172a;--bg:#f0f7fc;--line:#dbeafe;--ok:#059669;--err:#dc2626;--warn:#d97706}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{margin:0;background:var(--bg);font-family:'Cairo',sans-serif;color:var(--dark)}
     .wrap{max-width:560px;margin:auto;padding:14px 14px 40px}
@@ -26,22 +26,82 @@
     label{display:block;font-size:12px;font-weight:800;margin-bottom:5px}
     input,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff}
     .quick-form{display:flex;gap:8px}
-    .banner{display:none;margin-top:12px;padding:12px;border-radius:14px;font-weight:900;font-size:13.5px;border:1.5px solid transparent}
-    .log{margin-top:12px;display:grid;gap:6px}
+
+    /* بطاقة نتيجة المسح مع الصورة والفوج ورقم الحصة */
+    .result-card{
+      display:none;margin-top:14px;padding:16px;border-radius:18px;
+      border:2px solid #cbd5e1;background:#f8fafc;text-align:center;
+      box-shadow:0 8px 20px rgba(15,23,42,.08);
+    }
+    .result-card.ok{background:#ecfdf5;border-color:#10b981}
+    .result-card.warn{background:#fffbeb;border-color:#f59e0b}
+    .result-card.err{background:#fef2f2;border-color:#ef4444}
+    .result-card.loading{background:#f0f9ff;border-color:#0369a1}
+
+    .swimmer-photo{
+      width:96px;height:96px;border-radius:50%;object-fit:cover;
+      border:4px solid #fff;box-shadow:0 6px 16px rgba(15,23,42,.2);
+      margin:0 auto 10px;display:block;background:#e0f2fe;
+    }
+    .swimmer-ph{
+      width:96px;height:96px;border-radius:50%;
+      border:4px solid #fff;box-shadow:0 6px 16px rgba(15,23,42,.2);
+      margin:0 auto 10px;display:grid;place-items:center;
+      background:#e0f2fe;font-size:42px;color:#0369a1;
+    }
+    .res-name{font-size:19px;font-weight:900;color:#0f172a;margin:2px 0}
+    .res-sub{font-size:13px;font-weight:800;color:#475569;margin-bottom:10px}
+    .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+    .badge{
+      padding:6px 12px;border-radius:999px;font-size:13px;font-weight:900;
+      background:#fff;border:1.5px solid #cbd5e1;color:#0f172a;
+    }
+    .badge.session{background:#0369a1;color:#fff;border-color:#0369a1}
+    .badge.group{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}
+    .badge.status-ok{background:#059669;color:#fff;border-color:#059669}
+    .badge.status-warn{background:#d97706;color:#fff;border-color:#d97706}
+    .badge.status-err{background:#dc2626;color:#fff;border-color:#dc2626}
+
+    /* شاشة علامة X الكبيرة عند نهاية الاشتراك */
+    .expired-overlay{
+      position:fixed;inset:0;background:rgba(153,27,27,.94);
+      z-index:100;display:none;flex-direction:column;
+      align-items:center;justify-content:center;padding:24px;
+      text-align:center;color:#fff;backdrop-filter:blur(4px);
+    }
+    .expired-overlay.show{display:flex}
+    .big-x{
+      width:150px;height:150px;border-radius:50%;
+      background:#fff;color:#dc2626;
+      display:grid;place-items:center;
+      font-size:96px;font-weight:900;line-height:1;
+      box-shadow:0 16px 40px rgba(0,0,0,.35);
+      margin-bottom:18px;
+    }
+    .exp-title{font-size:28px;font-weight:900;margin:0 0 8px}
+    .exp-name{font-size:21px;font-weight:800;margin:4px 0}
+    .exp-meta{font-size:15px;font-weight:700;opacity:.95;margin:6px 0 20px}
+    .exp-btn{
+      border:0;border-radius:14px;padding:13px 28px;font:inherit;
+      font-size:16px;font-weight:900;cursor:pointer;
+      background:#fff;color:#991b1b;box-shadow:0 8px 20px rgba(0,0,0,.25);
+    }
+
+    .log{margin-top:14px;display:grid;gap:6px}
     .log-item{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
-    .toast{position:fixed;bottom:18px;left:16px;right:16px;max-width:460px;margin:auto;background:var(--dark);color:#fff;padding:11px 14px;border-radius:12px;display:none;font-size:12.5px;text-align:center;z-index:50}
+    .toast{position:fixed;bottom:18px;left:16px;right:16px;max-width:460px;margin:auto;background:var(--dark);color:#fff;padding:11px 14px;border-radius:12px;display:none;font-size:12.5px;text-align:center;z-index:120}
   </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>⚡ ADN SWIM · مسح سريع (وضع الزحام)</h1>
-    <small>تسجيل حضور مباشر عبر الكاميرا الخلفية أو رقم السباح</small>
+    <small>تسجيل حضور مباشر · رقم الحصة التلقائي · الفوج والصورة</small>
   </header>
 
   <div class="panel">
     <div class="field" style="margin-top:0">
-      <label>الحصة</label>
+      <label>الحصة الاحتياطية (تُحسب تلقائياً للسباحين المشتركين)</label>
       <select id="sessionSel">
         <option>الحصة 1</option><option>الحصة 2</option><option>الحصة 3</option><option>الحصة 4</option>
         <option>الحصة 5</option><option>الحصة 6</option><option>الحصة 7</option><option>الحصة 8</option>
@@ -61,10 +121,21 @@
       <button type="submit" class="btn" id="btnSubmit">✓ حاضر</button>
     </form>
 
-    <div id="banner" class="banner"></div>
+    <div id="resultCard" class="result-card"></div>
     <div id="log" class="log"></div>
   </div>
 </div>
+
+<!-- شاشة علامة X الكبيرة عند انتهاء الاشتراك -->
+<div id="expiredOverlay" class="expired-overlay" onclick="closeExpiredOverlay()">
+  <div class="big-x">✖</div>
+  <h2 class="exp-title">الاشتراك منتهي!</h2>
+  <div id="expPhotoBox"></div>
+  <div class="exp-name" id="expName"></div>
+  <div class="exp-meta" id="expMeta"></div>
+  <button type="button" class="exp-btn" onclick="closeExpiredOverlay()">متابعة المسح</button>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -75,20 +146,40 @@ let scanner = null, running = false, lastScan = { id: '', ts: 0 }, pending = new
 const $ = id => document.getElementById(id);
 const todayStr = () => new Date().toLocaleDateString('en-CA');
 
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.style.display = 'block';
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2500);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2600);
 }
 
-function beep(){
-  try{ if(navigator.vibrate) navigator.vibrate(60); }catch(_){}
+function beep(type){
+  try{ if(navigator.vibrate) navigator.vibrate(type === 'error' ? [180,80,180] : 60); }catch(_){}
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.connect(g); g.connect(ctx.destination);
-    osc.frequency.value = 880; g.gain.value = 0.08;
-    osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 90);
+    osc.frequency.value = type === 'error' ? 260 : 880;
+    g.gain.value = 0.09;
+    osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, type === 'error' ? 280 : 90);
   }catch(_){}
+}
+
+function resolvePhotoUrl(photo){
+  const raw = String(photo || '').trim();
+  if(!raw) return '';
+  if(raw.startsWith('data:image/')) return raw;
+  const m = raw.match(/\/d\/([a-zA-Z0-9_-]{10,})|[?&]id=([a-zA-Z0-9_-]{10,})/);
+  const driveId = m ? (m[1] || m[2]) : (/^[a-zA-Z0-9_-]{15,}$/.test(raw) ? raw : '');
+  if(driveId) return 'https://lh3.googleusercontent.com/d/' + driveId + '=s400';
+  if(raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+  return '';
+}
+
+function photoHtml(photo){
+  const url = resolvePhotoUrl(photo);
+  if(!url) return '<div class="swimmer-ph">🏊</div>';
+  return `<img class="swimmer-photo" src="${esc(url)}" alt="صورة السباح" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;swimmer-ph&quot;>🏊</div>'">`;
 }
 
 function extractId(raw){
@@ -100,15 +191,75 @@ function extractId(raw){
   return /^\d+$/.test(s) ? String(Number(s)) : s;
 }
 
-function setBanner(bg, border, color, text){
-  const b = $('banner');
-  b.style.display = 'block'; b.style.background = bg; b.style.borderColor = border; b.style.color = color; b.textContent = text;
+function showExpiredOverlay(name, id, groupName, session, photo){
+  $('expPhotoBox').innerHTML = photoHtml(photo);
+  $('expName').textContent = `${name} (#${id})`;
+  $('expMeta').textContent = `${groupName || 'غير محدد'} · ${session || ''}`;
+  $('expiredOverlay').classList.add('show');
+  beep('error');
+}
+
+function closeExpiredOverlay(){
+  $('expiredOverlay').classList.remove('show');
+}
+
+function renderResultCard(mode, data, fallbackId){
+  const card = $('resultCard');
+  card.className = 'result-card ' + mode;
+  card.style.display = 'block';
+
+  if(mode === 'loading'){
+    card.innerHTML = `<div class="res-name">⏳ جاري التحقق وتسجيل #${esc(fallbackId)}...</div>`;
+    return;
+  }
+
+  const info = (data && data.swimmer) || {};
+  const id = info.swimmerId || fallbackId || '';
+  const name = (data && data.swimmerName) || info.fullName || ('#' + id);
+  const group = info.groupName || 'الفوج الأول';
+  const session = (data && data.session) || $('sessionSel').value;
+  const timeStr = (data && data.recordedTime) || '';
+  const active = !!info.subActive;
+
+  if(mode === 'warn'){
+    card.innerHTML = `
+      ${photoHtml(info.photo)}
+      <div class="res-name">${esc(name)}</div>
+      <div class="res-sub">#${esc(id)} · مسجّل مسبقاً اليوم</div>
+      <div class="badges">
+        <span class="badge session">${esc(session)}</span>
+        <span class="badge group">🏊 ${esc(group)}</span>
+        ${timeStr ? `<span class="badge">🕒 ${esc(timeStr)}</span>` : ''}
+        <span class="badge status-warn">⚠️ مكرر اليوم</span>
+      </div>`;
+    return;
+  }
+
+  if(mode === 'err' && !data){
+    card.innerHTML = `<div class="res-name">❌ ${esc(fallbackId || 'خطأ في الاتصال')}</div>`;
+    return;
+  }
+
+  const statusTxt = active
+    ? `✅ اشتراك نشط (${info.remainingSessions ?? '-'} متبقي)`
+    : '❌ اشتراك منتهي / غير مسدد';
+
+  card.innerHTML = `
+    ${photoHtml(info.photo)}
+    <div class="res-name">${esc(name)}</div>
+    <div class="res-sub">#${esc(id)}${info.level ? ' · ' + esc(info.level) : ''}</div>
+    <div class="badges">
+      <span class="badge session">${esc(session)}</span>
+      <span class="badge group">🏊 ${esc(group)}</span>
+      ${timeStr ? `<span class="badge">🕒 ${esc(timeStr)}</span>` : ''}
+      <span class="badge ${active ? 'status-ok' : 'status-err'}">${esc(statusTxt)}</span>
+    </div>`;
 }
 
 function prependLog(text){
   const el = document.createElement('div');
   el.className = 'log-item';
-  el.innerHTML = `<span>${text}</span><span>${new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'})}</span>`;
+  el.innerHTML = `<span>${esc(text)}</span><span>${new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'})}</span>`;
   $('log').prepend(el);
   while($('log').children.length > 8) $('log').lastChild.remove();
 }
@@ -119,11 +270,12 @@ async function recordId(raw){
   if(pending.has(id)) return;
   pending.add(id);
   $('btnSubmit').disabled = true;
-  setBanner('#f0f9ff', '#0369a1', '#0369a1', `⏳ جاري تسجيل #${id}...`);
+  renderResultCard('loading', null, id);
 
   try{
     const res = await fetch(GAS_EXEC_URL, {
       method: 'POST',
+      redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         token: SCAN_TOKEN,
@@ -135,20 +287,40 @@ async function recordId(raw){
         source: 'QR'
       })
     });
-    const data = await res.json();
-    if(!data || !data.ok) throw new Error((data && data.error) || 'تعذر التسجيل');
+    const text = await res.text();
+    let data = {};
+    try{ data = JSON.parse(text); }catch(_){
+      throw new Error('تحقق من نشر Apps Script بصلاحية Anyone و New version');
+    }
+
+    if(!data || !data.ok){
+      if(data && data.duplicate){
+        renderResultCard('warn', data, id);
+        prependLog(`#${id} · ${data.swimmerName || ''} (مسجّل مسبقاً · ${data.session || ''})`);
+        beep('ok');
+        $('manualId').value = '';
+        return;
+      }
+      throw new Error((data && data.error) || 'تعذر التسجيل');
+    }
 
     const info = data.swimmer || {};
     const name = data.swimmerName || info.fullName || ('#' + id);
     const active = !!info.subActive;
-    const statusTxt = active ? `نشط (${info.remainingSessions ?? '-'} متبقي)` : 'منتهي / غير مسدد';
-    setBanner(active ? '#ecfdf5' : '#fef2f2', active ? '#10b981' : '#c81e1e', active ? '#065f46' : '#991b1b', `✅ ${name} (#${id}) · ${statusTxt}`);
-    prependLog(`#${id} · ${name} (${active ? 'نشط' : 'منتهي'})`);
-    beep();
+
+    renderResultCard(active ? 'ok' : 'err', data, id);
+    prependLog(`#${id} · ${name} · ${data.session || ''} (${active ? 'نشط' : 'منتهي'})`);
+
+    if(!active){
+      showExpiredOverlay(name, id, info.groupName, data.session, info.photo);
+    } else {
+      beep('ok');
+    }
     $('manualId').value = '';
   } catch(e){
-    setBanner('#fef2f2', '#c81e1e', '#991b1b', `❌ ${e.message || 'خطأ في الاتصال'}`);
-    toast(e.message || 'خطأ في الاتصال');
+    const msg = e && e.message ? e.message : 'خطأ في الاتصال';
+    renderResultCard('err', null, msg);
+    toast(msg);
   } finally{
     pending.delete(id);
     $('btnSubmit').disabled = false;
