@@ -1,0 +1,13 @@
+{
+  "name": "ADN SWIM",
+  "short_name": "ADN SWIM",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#082f49",
+  "theme_color": "#0369a1",
+  "icons": [
+    { "src": "./logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
