@@ -3,204 +3,230 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ADN SWIM · مسح سريع</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0369a1">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="ADN Football Scan">
-  <meta name="theme-color" content="#dc2626">
-  <title>ماسح QR · TAHADI NEDJMA كرة القدم</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1mfOeACw8xOjVLxMEK3uLYvHRqDIvonLK&sz=w512">
-  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1mfOeACw8xOjVLxMEK3uLYvHRqDIvonLK&sz=w512">
+  <meta name="apple-mobile-web-app-title" content="ADN SWIM">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
     :root{
-      --bg:#0b1120;--card:#111827;--line:#263248;--text:#f8fafc;--muted:#94a3b8;
-      --red:#dc2626;--green:#10b981;--amber:#f59e0b;
+      --sea:#0369a1;--sea-soft:#e0f2fe;--red:#c81e1e;--dark:#0f172a;--slate:#1e293b;
+      --bg:#f0f7fc;--muted:#64748b;--line:#dbeafe;
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{
-      margin:0;min-height:100vh;background:radial-gradient(circle at top,#1e293b 0%,var(--bg) 60%);
-      color:var(--text);font-family:'Cairo',Arial,sans-serif;padding:16px 12px 32px;
-      display:flex;justify-content:center;align-items:flex-start;
+    body{margin:0;background:var(--bg);font-family:'Cairo','Tajawal',sans-serif;color:var(--dark)}
+    button,input,select{font:inherit}
+    .app{max-width:680px;margin:auto;min-height:100vh;padding:14px 14px 40px}
+
+    header{
+      background:linear-gradient(145deg,#082f49 0%,#0369a1 65%,#7f1d1d 100%);
+      color:#fff;padding:18px 16px;border-radius:24px;
+      box-shadow:0 10px 25px rgba(8,47,73,.22);border-bottom:3px solid #38bdf8;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;
     }
-    .wrap{width:100%;max-width:480px}
-    .panel{
-      background:rgba(17,24,39,.95);border:1px solid var(--line);border-radius:22px;
-      padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.45);
-    }
-    .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-    .brand{display:flex;align-items:center;gap:10px}
-    .brand img{width:46px;height:46px;border-radius:50%;border:2px solid #ef4444;background:#fff;object-fit:cover}
-    .brand h1{margin:0;font-size:16px;font-weight:900}
-    .brand small{display:block;color:var(--muted);font-size:11px}
-    .head-actions{display:flex;align-items:center;gap:6px}
-    .grp-badge{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:11px;font-weight:800;color:#e2e8f0;white-space:nowrap}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .logo{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#fff;flex-shrink:0}
+    header h1{margin:0;font-size:18px;font-weight:900}
+    header small{display:block;font-size:11.5px;opacity:.9;margin-top:2px}
 
     .lock-screen{
-      position:fixed;inset:0;z-index:100;background:radial-gradient(circle at top,#1e293b 0%,#020617 75%);
+      position:fixed;inset:0;z-index:200;
+      background:radial-gradient(circle at top,#0369a1 0%,#082f49 55%,#020617 100%);
       display:flex;align-items:center;justify-content:center;padding:18px;
     }
     .lock-card{
-      width:100%;max-width:380px;background:#111827;border:1px solid #334155;border-radius:24px;
-      padding:24px 20px;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.6);
+      width:100%;max-width:390px;background:#fff;border:2px solid var(--line);
+      border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 50px rgba(2,6,23,.45);
     }
-    .lock-card img{width:64px;height:64px;border-radius:50%;border:2px solid #ef4444;background:#fff;object-fit:cover;margin-bottom:10px}
-    .lock-card h2{margin:0 0 6px;font-size:18px;font-weight:900}
-    .lock-card p{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+    .lock-card img{width:64px;height:64px;border-radius:50%;border:2px solid var(--sea);object-fit:cover;margin-bottom:8px}
+    .lock-card h2{margin:4px 0;font-size:19px;font-weight:900;color:var(--dark)}
+    .lock-card p{margin:0 0 14px;font-size:12.5px;color:var(--muted);font-weight:700}
     .pin-input{
-      width:100%;padding:13px 14px;border-radius:14px;border:1px solid #475569;
-      background:#0f172a;color:#fff;font-size:20px;font-weight:900;text-align:center;letter-spacing:8px;outline:none;
+      width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:14px;
+      font-size:21px;font-weight:900;text-align:center;letter-spacing:8px;outline:none;background:#f8fafc;
     }
-    .lock-err{margin-top:10px;color:#fca5a5;font-size:12.5px;font-weight:800;min-height:20px}
+    .lock-err{min-height:20px;margin-top:10px;font-size:12.5px;font-weight:800;color:var(--red)}
 
-    .controls{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px}
-    select,input{
-      width:100%;padding:11px 12px;border-radius:12px;border:1px solid #334155;
-      background:#0f172a;color:#fff;font-family:inherit;font-size:14px;outline:none;
-    }
+    .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+    .field{margin-bottom:10px}
+    .field label{display:block;font-size:12px;font-weight:800;color:var(--slate);margin-bottom:5px}
+    input,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;outline:none}
+
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
     .btn{
-      border:0;border-radius:12px;padding:11px 14px;font-family:inherit;font-weight:800;
-      font-size:13px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#dc2626,#991b1b);
-      white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      border:0;background:linear-gradient(135deg,var(--sea),#075985);color:#fff;
+      padding:12px 14px;border-radius:12px;font-weight:800;cursor:pointer;width:100%;
+      white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
     }
-    .btn.sec{background:#1e293b;border:1px solid #334155;color:#e2e8f0}
-    .btn.sm{padding:6px 10px;font-size:11.5px;border-radius:10px}
-    .btn.ok{background:linear-gradient(135deg,#059669,#047857)}
-    .manual-row{display:flex;gap:8px;margin-top:8px}
-    .manual-row input{flex:1;min-width:0}
+    .btn.secondary{background:#f1f5f9;color:var(--dark);border:1px solid #cbd5e1}
+    .btn.stop{background:#b91c1c;color:#fff}
+    .btn.lock-btn{width:auto;min-height:38px;padding:6px 12px;font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
 
-    #reader{width:100%;margin:10px 0;border-radius:16px;overflow:hidden;border:1px solid #334155;display:none}
-    #reader.open{display:block}
+    #quickForm{display:flex;gap:8px;align-items:stretch}
+    #quickForm input{flex:1;min-width:0}
+    #quickForm .btn{width:auto;flex:0 0 auto;padding:0 18px}
 
-    .status-box{
-      margin-top:14px;border-radius:18px;padding:16px;border:2px solid var(--line);
-      background:#0f172a;text-align:center;display:none;
+    #reader{width:100%;max-width:440px;margin:10px auto;border-radius:14px;overflow:hidden}
+    .banner{
+      display:none;margin-top:10px;padding:12px;border-radius:14px;
+      font-weight:800;font-size:13px;border:1.5px solid #cbd5e1;background:#f8fafc;
     }
-    .status-box.ok{border-color:var(--green);background:rgba(16,185,129,.10)}
-    .status-box.dup{border-color:var(--amber);background:rgba(245,158,11,.12)}
-    .status-box.expired{border-color:var(--red);background:rgba(220,38,38,.16);animation:pulseErr .45s ease 2}
-    .status-box.err{border-color:#f97316;background:rgba(249,115,22,.14)}
-    @keyframes pulseErr{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+    .card{margin-top:12px;background:#fff;border:2px solid var(--sea);border-radius:18px;padding:14px;text-align:center}
+    .avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--sea);margin:0 auto 8px;display:block}
+    .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#ecfdf5;color:#047857}
+    .tag.bad{background:#fef2f2;color:#b91c1c}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:right;font-size:12px}
+    .grid div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+    .grid small{display:block;color:var(--muted);font-size:10px}
 
-    .player-photo{
-      width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:center 18%;
-      border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.35);
-      margin:0 auto 8px;display:none;background:#1e293b;
+    .overlay{
+      display:none;position:fixed;inset:0;background:rgba(2,6,23,.86);z-index:90;
+      padding:18px;align-items:center;justify-content:center;
     }
-    .big-mark{
-      width:78px;height:78px;margin:0 auto 10px;border-radius:50%;
-      display:grid;place-items:center;font-size:44px;font-weight:900;line-height:1;
+    .overlay.open{display:flex}
+    .modal-box{
+      width:100%;max-width:430px;background:#fff;border-radius:20px;padding:18px;
+      text-align:center;border:2px solid var(--red);
     }
-    .ok .big-mark{background:rgba(16,185,129,.22);color:#34d399;border:2px solid #10b981}
-    .dup .big-mark{background:rgba(245,158,11,.22);color:#fbbf24;border:2px solid #f59e0b}
-    .expired .big-mark{background:rgba(220,38,38,.28);color:#f87171;border:3px solid #ef4444;font-size:50px}
-    .err .big-mark{background:rgba(249,115,22,.24);color:#fb923c;border:2px solid #f97316;font-size:40px}
+    .modal-box h2{margin:6px 0;color:var(--red);font-size:18px}
+    .modal-actions{display:grid;gap:8px;margin-top:14px}
 
-    .player-name{font-size:20px;font-weight:900;margin:4px 0}
-    .status-sub{font-size:13px;font-weight:800;margin-bottom:10px}
-    .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:right}
-    .meta-cell{background:rgba(15,23,42,.75);border:1px solid #334155;border-radius:12px;padding:9px 10px}
-    .meta-cell.wide{grid-column:1 / -1}
-    .meta-cell small{display:block;color:var(--muted);font-size:10.5px}
-    .meta-cell b{display:block;font-size:13px;margin-top:2px}
-    .warn-note{
-      margin-top:10px;padding:9px 12px;border-radius:12px;
-      background:rgba(220,38,38,.25);border:1px solid #f87171;color:#fecaca;
-      font-size:12.5px;font-weight:800;display:none;
+    .toast{
+      position:fixed;bottom:20px;left:16px;right:16px;max-width:480px;margin:auto;
+      background:var(--dark);color:#fff;padding:12px 14px;border-radius:12px;
+      display:none;z-index:120;font-size:12.5px;font-weight:700;text-align:center;
+      border-right:4px solid #38bdf8;
     }
   </style>
 </head>
 <body>
 <div class="lock-screen" id="lockScreen">
-  <form class="lock-card" onsubmit="event.preventDefault(); unlockPin();">
-    <img src="https://drive.google.com/thumbnail?id=1mfOeACw8xOjVLxMEK3uLYvHRqDIvonLK&sz=w512" alt="ADN" referrerpolicy="no-referrer">
-    <h2>قفل الإدارة · ADN Football</h2>
-    <p>أدخل الرمز السري (PIN) الخاص بالطاقم لتفعيل الكاميرا والتسجيل.</p>
+  <form class="lock-card" onsubmit="event.preventDefault(); unlockPin(); return false;">
+    <img src="./logo.png" alt="ADN SWIM" onerror="this.style.display='none'">
+    <h2>قفل الإدارة · ADN SWIM</h2>
+    <p>أدخل الرمز السري (PIN) الخاص بالطاقم لفتح الماسح وتسجيل الحضور.</p>
     <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">
-    <button type="submit" class="btn" style="width:100%;margin-top:12px">فتح الماسح</button>
+    <button type="submit" class="btn" style="margin-top:12px">فتح الماسح</button>
     <div class="lock-err" id="lockErr"></div>
   </form>
 </div>
 
-<div class="wrap" id="appWrap" style="display:none">
+<div class="app" id="appRoot" style="display:none">
+  <header>
+    <div class="brand">
+      <img class="logo" src="./logo.png" alt="ADN SWIM" onerror="this.style.display='none'">
+      <div>
+        <h1>ADN SWIM · مسح سريع (وضع الزحام)</h1>
+        <small>تسجيل حضور مباشر · رقم الحصة التلقائي · الفوج والصورة</small>
+      </div>
+    </div>
+    <button type="button" class="btn lock-btn" onclick="lockScanner()">🔒 قفل</button>
+  </header>
+
   <div class="panel">
-    <div class="head">
-      <div class="brand">
-        <img src="https://drive.google.com/thumbnail?id=1mfOeACw8xOjVLxMEK3uLYvHRqDIvonLK&sz=w512" alt="ADN" referrerpolicy="no-referrer">
-        <div>
-          <h1>ماسح QR · TAHADI NEDJMA كرة القدم</h1>
-          <small>تسجيل حضور فوري ومراقبة الاشتراكات</small>
-        </div>
-      </div>
-      <div class="head-actions">
-        <div class="grp-badge" id="groupBadge">الفوج: الكل</div>
-        <button type="button" class="btn sec sm" onclick="lockScanner()">🔒 قفل</button>
-      </div>
-    </div>
-
-    <div class="controls">
-      <select id="sessionSelect">
-        <option>الحصة 1</option><option>الحصة 2</option><option>الحصة 3</option><option>الحصة 4</option>
-        <option>الحصة 5</option><option>الحصة 6</option><option>الحصة 7</option><option>الحصة 8</option>
-        <option>الحصة 9</option><option>الحصة 10</option><option>الحصة 11</option><option>الحصة 12</option>
-        <option>الحصة 13</option><option>الحصة 14</option><option>الحصة 15</option><option>الحصة 16</option>
+    <div class="field">
+      <label>الحصة الاحتياطية (تُحسب تلقائياً للسباحين المشتركين)</label>
+      <select id="sessionSel">
+        <option value="الحصة 1">الحصة 1</option><option value="الحصة 2">الحصة 2</option>
+        <option value="الحصة 3">الحصة 3</option><option value="الحصة 4">الحصة 4</option>
+        <option value="الحصة 5">الحصة 5</option><option value="الحصة 6">الحصة 6</option>
+        <option value="الحصة 7">الحصة 7</option><option value="الحصة 8">الحصة 8</option>
+        <option value="الحصة 9">الحصة 9</option><option value="الحصة 10">الحصة 10</option>
+        <option value="الحصة 11">الحصة 11</option><option value="الحصة 12">الحصة 12</option>
+        <option value="الحصة 13">الحصة 13</option><option value="الحصة 14">الحصة 14</option>
+        <option value="الحصة 15">الحصة 15</option><option value="الحصة 16">الحصة 16</option>
+        <option value="الحصة 17">الحصة 17</option><option value="الحصة 18">الحصة 18</option>
+        <option value="الحصة 19">الحصة 19</option><option value="الحصة 20">الحصة 20</option>
+        <option value="الحصة 21">الحصة 21</option><option value="الحصة 22">الحصة 22</option>
+        <option value="الحصة 23">الحصة 23</option><option value="الحصة 24">الحصة 24</option>
       </select>
-      <button type="button" class="btn" id="btnCam" onclick="toggleCam()">تشغيل الكاميرا</button>
-      <button type="button" class="btn sec" onclick="stopCam()">إيقاف</button>
     </div>
 
-    <form class="manual-row" onsubmit="event.preventDefault(); submitManual();">
-      <input id="manualId" type="text" autocomplete="off" placeholder="أدخل ID اللاعب (مثال: 1 أو PL-...)">
-      <button type="submit" class="btn ok" id="btnSubmit">تسجيل</button>
-    </form>
+    <div class="row">
+      <button type="button" class="btn" id="btnCam" onclick="toggleCam()">📷 مسح مباشر متواصل</button>
+      <button type="button" class="btn secondary" onclick="document.getElementById('fileInput').click()">🖼️ من الصور</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="scanFile(this)">
 
     <div id="reader"></div>
 
-    <div class="status-box" id="statusBox">
-      <img id="playerPhoto" class="player-photo" alt="صورة اللاعب" referrerpolicy="no-referrer">
-      <div class="big-mark" id="bigMark">✓</div>
-      <div class="player-name" id="playerName">—</div>
-      <div class="status-sub" id="statusSub">—</div>
-      <div class="meta-grid">
-        <div class="meta-cell"><small>الفوج</small><b id="metaGroup">—</b></div>
-        <div class="meta-cell"><small>الحصص المتبقية</small><b id="metaRemaining">—</b></div>
-        <div class="meta-cell wide"><small>تاريخ نهاية الاشتراك</small><b id="metaSubEnd">—</b></div>
-      </div>
-      <div class="warn-note" id="warnNote"></div>
+    <form id="quickForm" onsubmit="event.preventDefault(); submitManual(); return false;">
+      <input id="manualId" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="رقم السباح (مثال: 7)">
+      <button type="submit" class="btn" id="btnSubmit">✓ حاضر</button>
+    </form>
+
+    <div id="banner" class="banner"></div>
+    <div id="resultBox"></div>
+  </div>
+</div>
+
+<div id="expiredOverlay" class="overlay">
+  <div class="modal-box">
+    <div style="font-size:44px">⛔</div>
+    <h2>اشتراك السباح منتهي</h2>
+    <p id="expiredText" style="margin:6px 0;font-size:13.5px;font-weight:700;color:#334155"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="confirmExpiredEntry()">✓ دخول وتسجيل (يُخصم عند الدفع)</button>
+      <button type="button" class="btn secondary" onclick="closeExpiredOverlay()">✖ عدم الاحتساب</button>
     </div>
   </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbzk4kymni8D1-uAhOtmkm79jmojPNqEUkEPz9qf0hSBujWFb04Uqefs3jjP-j7lkJNN0A/exec';
-const API_TOKEN = 'ADN_FOOTBALL_TOKEN_2026_CHANGE_ME';
+// ضع هنا رابط Web App الخاص بـ Google Apps Script ورمز API_TOKEN المطابق لـ code.gs
+const GAS_POST_URL = 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec';
+const API_TOKEN = 'ADN_SWIM_TOKEN_2026_CHANGE_ME';
 const ADMIN_PIN = '2026';
-const PIN_SESSION_KEY = 'adn_foot_pin_ok';
+const PIN_KEY = 'adn_swim_pin_ok';
 
-let qrScanner = null;
-let lastScanMap = new Map();
-let audioCtx = null;
+let html5Qr = null;
+let camRunning = false;
+let lastScan = { id: '', ts: 0 };
+let pendingExpired = null;
 
-const qs = new URLSearchParams(location.search);
-const initSession = qs.get('session');
-const initGroup = qs.get('group') || 'ALL';
-if (initSession) document.getElementById('sessionSelect').value = initSession;
-document.getElementById('groupBadge').textContent = 'الفوج: ' + (initGroup === 'ALL' ? 'الكل' : initGroup);
+const $ = (id) => document.getElementById(id);
+const todayStr = () => new Date().toLocaleDateString('en-CA');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+function isUnlocked_() {
+  return sessionStorage.getItem(PIN_KEY) === '1';
+}
 
 function applyPinState_() {
-  const unlocked = sessionStorage.getItem(PIN_SESSION_KEY) === '1';
-  document.getElementById('lockScreen').style.display = unlocked ? 'none' : 'flex';
-  document.getElementById('appWrap').style.display = unlocked ? 'block' : 'none';
-  if (!unlocked) stopCam();
+  const ok = isUnlocked_();
+  $('lockScreen').style.display = ok ? 'none' : 'flex';
+  $('appRoot').style.display = ok ? 'block' : 'none';
+  if (!ok) {
+    stopCam();
+    closeExpiredOverlay();
+  }
 }
 
 function unlockPin() {
-  const inp = document.getElementById('pinInput');
-  const err = document.getElementById('lockErr');
+  const inp = $('pinInput');
+  const err = $('lockErr');
   if (inp.value.trim() === ADMIN_PIN) {
-    sessionStorage.setItem(PIN_SESSION_KEY, '1');
+    sessionStorage.setItem(PIN_KEY, '1');
     inp.value = '';
     err.textContent = '';
     applyPinState_();
@@ -211,233 +237,205 @@ function unlockPin() {
 }
 
 function lockScanner() {
-  sessionStorage.removeItem(PIN_SESSION_KEY);
-  document.getElementById('lockErr').textContent = '';
+  sessionStorage.removeItem(PIN_KEY);
+  $('lockErr').textContent = '';
   applyPinState_();
-  document.getElementById('pinInput').focus();
+  $('pinInput').focus();
 }
 
-function ensureAudio_() {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
-  if (!audioCtx) audioCtx = new Ctx();
-  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-  return audioCtx;
-}
-
-function playTone_(freq, duration, delay = 0, type = 'sine', gainVal = 0.25) {
-  const ctx = ensureAudio_();
-  if (!ctx) return;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  const start = ctx.currentTime + delay;
-  gain.gain.setValueAtTime(0.001, start);
-  gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(start);
-  osc.stop(start + duration + 0.03);
-}
-
-function soundOk() { playTone_(880, 0.14, 0, 'sine', 0.22); playTone_(1174, 0.18, 0.14, 'sine', 0.22); }
-function soundDuplicate() { playTone_(520, 0.16, 0, 'triangle', 0.25); playTone_(520, 0.16, 0.20, 'triangle', 0.25); }
-function soundExpired() { playTone_(240, 0.28, 0, 'sawtooth', 0.35); playTone_(190, 0.36, 0.30, 'sawtooth', 0.35); }
-
-function normalizeId_(raw) {
+function normalizeId(raw) {
   let s = String(raw || '').trim();
   if (!s) return '';
   try { const o = JSON.parse(s); if (o && o.id) s = String(o.id).trim(); } catch (_) {}
   if (s.includes('scan=')) s = s.split('scan=').pop().split('&')[0].trim();
   else if (s.includes('|')) s = s.split('|').pop().trim();
   s = s.replace(/^PASS-/i, '').trim();
-  if (/^\d+$/.test(s)) s = String(Number(s));
-  return s;
+  return /^\d+$/.test(s) ? String(Number(s)) : s;
 }
 
-function todayStr_() { return new Date().toLocaleDateString('en-CA'); }
-
-function resolvePhoto_(rawPhoto) {
-  const s = String(rawPhoto || '').trim();
-  if (!s) return '';
-  if (s.startsWith('data:image/')) return s;
-  const m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})|[?&]id=([a-zA-Z0-9_-]{10,})|googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
-  const id = m ? (m[1] || m[2] || m[3]) : (/^[a-zA-Z0-9_-]{15,}$/.test(s) ? s : '');
-  if (id) return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w400';
-  if (s.startsWith('http://') || s.startsWith('https://')) return s;
-  return '';
+function closeExpiredOverlay() {
+  pendingExpired = null;
+  $('expiredOverlay').classList.remove('open');
 }
 
-function renderResult_(mode, data) {
-  const box = document.getElementById('statusBox');
-  const photoEl = document.getElementById('playerPhoto');
-  const mark = document.getElementById('bigMark');
-  const nameEl = document.getElementById('playerName');
-  const subEl = document.getElementById('statusSub');
-  const warnEl = document.getElementById('warnNote');
-
-  box.style.display = 'block';
-  box.className = 'status-box ' + mode;
-  warnEl.style.display = 'none';
-
-  const info = data.player || {};
-  const playerId = info.playerId || data.playerId || '—';
-  const fullName = data.playerName || info.fullName || ('لاعب #' + playerId);
-  const groupName = info.groupName || data.groupName || '—';
-  const totalSess = Number(info.totalSessions || 0);
-  const remSess = info.remainingSessions;
-  const remText = remSess !== undefined && remSess !== null && remSess !== ''
-    ? (totalSess > 0 ? `${remSess} / ${totalSess}` : String(remSess))
-    : '—';
-  const endDate = info.subEndDate || info.endDate || data.subEndDate || data.endDate || 'غير محدد';
-
-  const photoUrl = resolvePhoto_(info.photo || info.photoUrl || data.photo || data.photoUrl || '');
-  if (photoUrl) {
-    photoEl.src = photoUrl;
-    photoEl.style.display = 'block';
-    photoEl.onerror = () => { photoEl.style.display = 'none'; };
-  } else {
-    photoEl.removeAttribute('src');
-    photoEl.style.display = 'none';
-  }
-
-  nameEl.textContent = fullName;
-  document.getElementById('metaGroup').textContent = groupName;
-  document.getElementById('metaRemaining').textContent = remText;
-  document.getElementById('metaSubEnd').textContent = endDate;
-
-  if (mode === 'err') {
-    mark.textContent = '!';
-    subEl.textContent = 'تعذر الاتصال بـ Apps Script';
-    warnEl.style.display = 'block';
-    warnEl.textContent = data.error || 'تعذر الاتصال بالخادم (jsonp_error).';
-    soundDuplicate();
-  } else if (mode === 'expired') {
-    mark.textContent = '✕';
-    subEl.textContent = '⚠️ اشتراك اللاعب منتهي';
-    warnEl.style.display = 'block';
-    warnEl.textContent = 'اشتراك اللاعب منتهي — يرجى التجديد أو مراجعة الإدارة.';
-    soundExpired();
-  } else if (mode === 'dup') {
-    mark.textContent = '!';
-    subEl.textContent = 'تسجيل مسبق في ' + (data.session || document.getElementById('sessionSelect').value);
-    warnEl.style.display = 'block';
-    warnEl.textContent = data.error || 'تم تسجيل حضور هذا اللاعب مسبقاً اليوم.';
-    soundDuplicate();
-  } else {
-    mark.textContent = '✓';
-    subEl.textContent = `تم تسجيل الحضور (${data.session || document.getElementById('sessionSelect').value})`;
-    soundOk();
-  }
+function confirmExpiredEntry() {
+  if (!isUnlocked_()) return applyPinState_();
+  const ctx = pendingExpired;
+  closeExpiredOverlay();
+  if (ctx) recordAttendance(ctx.id, true);
 }
 
-function jsonpAttendance_(payload) {
-  return new Promise((resolve, reject) => {
-    const cbName = 'adnCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
-    const script = document.createElement('script');
-    const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 18000);
+async function recordAttendance(rawId, allowExpiredEntry = false) {
+  if (!isUnlocked_()) return applyPinState_();
+  const swimmerId = normalizeId(rawId);
+  if (!swimmerId) return toast('أدخل رقم السباح');
 
-    function cleanup() {
-      clearTimeout(timer);
-      try { delete window[cbName]; } catch (_) {}
-      if (script.parentNode) script.parentNode.removeChild(script);
-    }
-
-    window[cbName] = res => { cleanup(); resolve(res); };
-
-    const q = new URLSearchParams({
-      action: 'markAttendance',
-      token: API_TOKEN,
-      staffPin: ADMIN_PIN,
-      playerId: payload.playerId,
-      date: payload.date,
-      session: payload.session,
-      status: payload.status,
-      source: payload.source,
-      callback: cbName,
-      _t: String(Date.now())
-    });
-    script.src = API_URL + '?' + q.toString();
-    script.onerror = () => { cleanup(); reject(new Error('jsonp_error')); };
-    document.body.appendChild(script);
-  });
-}
-
-async function sendScan_(rawCode) {
-  if (sessionStorage.getItem(PIN_SESSION_KEY) !== '1') { applyPinState_(); return; }
-  const playerId = normalizeId_(rawCode);
-  if (!playerId) return;
-
-  const session = document.getElementById('sessionSelect').value;
-  const date = todayStr_();
-  const dedupKey = `${date}|${session}|${playerId}`;
-  const now = Date.now();
-  if (lastScanMap.has(dedupKey) && (now - lastScanMap.get(dedupKey)) < 4000) return;
-  lastScanMap.set(dedupKey, now);
-
-  const btn = document.getElementById('btnSubmit');
+  const btn = $('btnSubmit');
+  const banner = $('banner');
   btn.disabled = true;
+  banner.style.display = 'block';
+  banner.style.background = '#f0f9ff';
+  banner.style.borderColor = '#0369a1';
+  banner.style.color = '#0369a1';
+  banner.textContent = `⏳ جاري تسجيل #${swimmerId}...`;
 
   try {
-    const res = await jsonpAttendance_({ playerId, date, session, status: 'حاضر', source: 'QR' });
-    const info = (res && res.player) ? res.player : {};
-    if (res && res.expiredPrompt) renderResult_('expired', res);
-    else if (res && res.duplicate) renderResult_('dup', res);
-    else if (res && res.ok) renderResult_(info.subActive === false ? 'expired' : 'ok', res);
-    else renderResult_('err', { playerId, playerName: res?.playerName || info.fullName || ('#' + playerId), session: res?.session || session, player: info, error: res?.error || 'تعذر التحقق من السيرفر' });
+    const resp = await fetch(GAS_POST_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        token: API_TOKEN,
+        staffPin: ADMIN_PIN,
+        action: 'markAttendance',
+        swimmerId,
+        date: todayStr(),
+        session: $('sessionSel').value || 'الحصة 1',
+        status: 'حاضر',
+        source: 'QR',
+        allowExpiredEntry: !!allowExpiredEntry
+      })
+    });
+    const data = await resp.json();
+
+    if (data && data.expiredPrompt && !allowExpiredEntry) {
+      pendingExpired = { id: swimmerId };
+      const name = data.swimmerName || ('#' + swimmerId);
+      const endD = data.swimmer?.subEndDate || 'غير محدد';
+      $('expiredText').textContent = `${name} (#${swimmerId}) — تاريخ الانتهاء: ${endD}`;
+      $('expiredOverlay').classList.add('open');
+      banner.style.background = '#fef2f2';
+      banner.style.borderColor = '#c81e1e';
+      banner.style.color = '#991b1b';
+      banner.textContent = `⛔ ${name} — اشتراك منتهي`;
+      return;
+    }
+
+    if (!data || !data.ok) {
+      banner.style.background = '#fffbeb';
+      banner.style.borderColor = '#f59e0b';
+      banner.style.color = '#92400e';
+      banner.textContent = `⚠️ ${data?.error || 'تعذر التسجيل'}`;
+      return;
+    }
+
+    const info = data.swimmer || {};
+    const name = data.swimmerName || info.fullName || ('#' + swimmerId);
+    const isDeferred = data.status === 'مؤجل';
+    banner.style.background = isDeferred ? '#fffbeb' : '#ecfdf5';
+    banner.style.borderColor = isDeferred ? '#f59e0b' : '#10b981';
+    banner.style.color = isDeferred ? '#92400e' : '#065f46';
+    banner.textContent = `✅ ${name} · ${data.status} (${data.session}${data.recordedTime ? ' · ' + data.recordedTime : ''})`;
+
+    $('manualId').value = '';
+    const photoHtml = info.photo
+      ? `<img class="avatar" src="${esc(info.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+      : '';
+    $('resultBox').innerHTML = `
+      <div class="card">
+        ${photoHtml}
+        <h3 style="margin:4px 0">${esc(name)} <span class="tag ${isDeferred ? 'bad' : ''}">${esc(data.status)}</span></h3>
+        <div class="grid">
+          <div><small>الفوج</small><b>${esc(info.groupName || '—')}</b></div>
+          <div><small>الحصة</small><b>${esc(data.session || '—')}</b></div>
+          <div><small>نهاية الاشتراك</small><b>${esc(info.subEndDate || '—')}</b></div>
+          <div><small>المتبقي</small><b>${info.remainingSessions ?? '—'}</b></div>
+        </div>
+      </div>`;
   } catch (err) {
-    renderResult_('err', { playerId, playerName: '#' + playerId, session, error: 'تعذر الاتصال بـ Apps Script (' + (err?.message || 'jsonp_error') + ')' });
+    banner.style.background = '#fef2f2';
+    banner.style.borderColor = '#c81e1e';
+    banner.style.color = '#991b1b';
+    banner.textContent = '⚠️ خطأ في الاتصال بالخادم';
   } finally {
     btn.disabled = false;
   }
 }
 
 function submitManual() {
-  const inp = document.getElementById('manualId');
-  const val = inp.value.trim();
-  if (!val) return;
-  sendScan_(val);
-  inp.value = '';
-  inp.focus();
-}
-
-async function toggleCam() {
-  if (sessionStorage.getItem(PIN_SESSION_KEY) !== '1') { applyPinState_(); return; }
-  const reader = document.getElementById('reader');
-  if (qrScanner) { await stopCam(); return; }
-  if (!window.Html5Qrcode) return;
-  ensureAudio_();
-  reader.classList.add('open');
-  qrScanner = new Html5Qrcode('reader');
-  document.getElementById('btnCam').textContent = 'إيقاف الكاميرا';
-  try {
-    await qrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 230, height: 230 } }, decoded => sendScan_(decoded));
-  } catch (_) {
-    await stopCam();
-  }
+  recordAttendance($('manualId').value, false);
 }
 
 async function stopCam() {
-  const reader = document.getElementById('reader');
-  document.getElementById('btnCam').textContent = 'تشغيل الكاميرا';
-  if (qrScanner) {
-    const s = qrScanner;
-    qrScanner = null;
-    try { await s.stop(); await s.clear(); } catch (_) {}
+  camRunning = false;
+  const btn = $('btnCam');
+  btn.textContent = '📷 مسح مباشر متواصل';
+  btn.className = 'btn';
+  if (html5Qr) {
+    const inst = html5Qr;
+    html5Qr = null;
+    try { await inst.stop(); await inst.clear(); } catch (_) {}
   }
-  reader.innerHTML = '';
-  reader.classList.remove('open');
 }
 
-applyPinState_();
+async function toggleCam() {
+  if (!isUnlocked_()) return applyPinState_();
+  if (camRunning) return stopCam();
+  const btn = $('btnCam');
+  try {
+    html5Qr = new Html5Qrcode('reader');
+    await html5Qr.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 230, height: 230 } },
+      (decoded) => {
+        const id = normalizeId(decoded);
+        const now = Date.now();
+        if (!id || (lastScan.id === id && now - lastScan.ts < 2500)) return;
+        lastScan = { id, ts: now };
+        recordAttendance(id, false);
+      },
+      () => {}
+    );
+    camRunning = true;
+    btn.textContent = '⏹ إيقاف الكاميرا';
+    btn.className = 'btn stop';
+  } catch (e) {
+    html5Qr = null;
+    const code = (e && (e.name || e.message)) ? String(e.name || e.message) : '';
+    if (/NotAllowedError|Permission/i.test(code)) {
+      toast('الكاميرا مرفوضة — فعّلها من إعدادات Safari لموقع dilfou31.github.io');
+    } else if (/NotFoundError|DevicesNotFound/i.test(code)) {
+      toast('لم يتم العثور على كاميرا متاحة على الجهاز');
+    } else {
+      toast('تعذر فتح الكاميرا — افتح الرابط في تبويب Safari مستقل');
+    }
+  }
+}
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
+function scanFile(input) {
+  if (!isUnlocked_()) return applyPinState_();
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, c.width, c.height);
+      const code = window.jsQR ? jsQR(data.data, c.width, c.height, { inversionAttempts: 'attemptBoth' }) : null;
+      if (code && code.data) recordAttendance(code.data, false);
+      else toast('تعذر قراءة رمز QR من الصورة');
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(file);
+  input.value = '';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  const sess = params.get('session');
+  if (sess && [...$('sessionSel').options].some(o => o.value === sess)) {
+    $('sessionSel').value = sess;
+  }
+  applyPinState_();
+  if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+  }
+});
+window.addEventListener('pagehide', () => { stopCam(); });
 </script>
 </body>
 </html>
