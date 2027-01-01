@@ -288,7 +288,8 @@ function normalizeId(raw) {
   let s = String(raw || '').trim();
   if (!s) return '';
   try { const o = JSON.parse(s); if (o && o.id) s = String(o.id).trim(); } catch (_) {}
-  if (s.includes('scan=')) s = s.split('scan=').pop().split('&')[0].trim();
+  if (s.includes('swimmerId=')) s = s.split('swimmerId=').pop().split('&')[0].trim();
+  else if (s.includes('scan=')) s = s.split('scan=').pop().split('&')[0].trim();
   else if (s.includes('|')) s = s.split('|').pop().trim();
   s = s.replace(/^PASS-/i, '').trim();
   return /^\d+$/.test(s) ? String(Number(s)) : s;
@@ -467,6 +468,9 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   const grp = params.get('group');
   if (grp) activeGroupParam = grp;
+
+  const sidParam = normalizeId(params.get('swimmerId') || params.get('scan') || '');
+  if (sidParam) $('manualId').value = sidParam;
 
   initGoogleSignIn_();
   if (googleIdToken) showUnlockedUI_();
