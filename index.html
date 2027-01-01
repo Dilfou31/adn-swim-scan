@@ -39,6 +39,7 @@
     .logo{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#fff;flex-shrink:0}
     header h1{margin:0;font-size:17px;font-weight:900}
     header small{display:block;font-size:11px;opacity:.92;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+    .head-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
 
     .lock-screen{
       position:fixed;inset:0;z-index:200;
@@ -127,7 +128,10 @@
         <small id="staffBadge">—</small>
       </div>
     </div>
-    <button type="button" class="btn lock-btn" onclick="signOutGoogle()">خروج</button>
+    <div class="head-actions">
+      <button type="button" class="btn lock-btn" id="btnSoundToggle" onclick="toggleSoundMute()">🔊 صوت</button>
+      <button type="button" class="btn lock-btn" onclick="signOutGoogle()">خروج</button>
+    </div>
   </header>
 
   <div class="panel">
@@ -187,14 +191,20 @@ const GOOGLE_CLIENT_ID = '241986849120-t3sm3rbi57gndcv9jsafs0d8gceb2f9t.apps.goo
 
 const TOKEN_KEY = 'adn_swim_google_token';
 const EMAIL_KEY = 'adn_swim_google_email';
+const SOUND_MUTE_KEY = 'adn_swim_sound_muted';
 
 let googleIdToken = sessionStorage.getItem(TOKEN_KEY) || '';
 let googleEmail = sessionStorage.getItem(EMAIL_KEY) || '';
+let soundMuted_ = sessionStorage.getItem(SOUND_MUTE_KEY) === '1';
 let activeGroupParam = 'ALL';
 let html5Qr = null;
 let camRunning = false;
 let lastScan = { id: '', ts: 0 };
 let pendingExpired = null;
+
+let audioCtx_ = null;
+let compressor_ = null;
+let lastBeepAt_ = 0;
 
 const $ = (id) => document.getElementById(id);
 const todayStr = () => new Date().toLocaleDateString('en-CA');
@@ -208,6 +218,95 @@ function toast(msg) {
   toast._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
 }
 
+function updateSoundBtn_() {
+  const btn = $('btnSoundToggle');
+  if (!btn) return;
+  btn.textContent = soundMuted_ ? '🔇 صامت' : '🔊 صوت';
+}
+
+function unlockAudio_() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtx_) {
+      audioCtx_ = new AudioCtx();
+      compressor_ = audioCtx_.createDynamicsCompressor();
+      compressor_.threshold.setValueAtTime(-18, audioCtx_.currentTime);
+      compressor_.knee.setValueAtTime(12, audioCtx_.currentTime);
+      compressor_.ratio.setValueAtTime(8, audioCtx_.currentTime);
+      compressor_.attack.setValueAtTime(0.003, audioCtx_.currentTime);
+      compressor_.release.setValueAtTime(0.15, audioCtx_.currentTime);
+      compressor_.connect(audioCtx_.destination);
+    }
+    if (audioCtx_.state === 'suspended') {
+      audioCtx_.resume().catch(() => {});
+    }
+    return audioCtx_;
+  } catch (_) {
+    return null;
+  }
+}
+
+function playScanFeedback_(type = 'ok') {
+  try {
+    if (navigator.vibrate) {
+      if (type === 'ok') navigator.vibrate(140);
+      else if (type === 'warn') navigator.vibrate([180, 90, 180]);
+      else navigator.vibrate([300, 90, 300]);
+    }
+    if (soundMuted_) return;
+
+    const nowMs = Date.now();
+    if (nowMs - lastBeepAt_ < 350) return;
+    lastBeepAt_ = nowMs;
+
+    const ctx = unlockAudio_();
+    if (!ctx || !compressor_) return;
+
+    const now = ctx.currentTime;
+    const beep = (freq, start, dur, wave = 'square', peak = 0.55) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + start);
+
+      gain.gain.setValueAtTime(0.001, now + start);
+      gain.gain.linearRampToValueAtTime(peak, now + start + 0.012);
+      gain.gain.setValueAtTime(peak, now + start + Math.max(0.02, dur - 0.03));
+      gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+
+      osc.connect(gain);
+      gain.connect(compressor_);
+      osc.start(now + start);
+      osc.stop(now + start + dur + 0.03);
+    };
+
+    if (type === 'ok') {
+      beep(980, 0.00, 0.11, 'square', 0.55);
+      beep(1480, 0.12, 0.18, 'square', 0.60);
+    } else if (type === 'warn') {
+      beep(620, 0.00, 0.15, 'sawtooth', 0.60);
+      beep(520, 0.18, 0.15, 'sawtooth', 0.60);
+      beep(620, 0.36, 0.18, 'sawtooth', 0.60);
+    } else {
+      beep(310, 0.00, 0.22, 'square', 0.60);
+      beep(240, 0.25, 0.28, 'square', 0.60);
+    }
+  } catch (_) {}
+}
+
+function toggleSoundMute() {
+  soundMuted_ = !soundMuted_;
+  sessionStorage.setItem(SOUND_MUTE_KEY, soundMuted_ ? '1' : '0');
+  updateSoundBtn_();
+  if (!soundMuted_) {
+    unlockAudio_();
+    lastBeepAt_ = 0;
+    playScanFeedback_('ok');
+  }
+  toast(soundMuted_ ? 'تم كتم صوت الماسح' : 'تم تفعيل صوت الماسح');
+}
+
 function updateStaffBadge_() {
   const grpLbl = (activeGroupParam && activeGroupParam !== 'ALL') ? ` · ${activeGroupParam}` : '';
   $('staffBadge').textContent = (googleEmail || 'مسجل بحساب Google') + grpLbl;
@@ -216,7 +315,11 @@ function updateStaffBadge_() {
 function showUnlockedUI_() {
   $('lockScreen').style.display = 'none';
   $('appRoot').style.display = 'block';
+  $('lockErr').textContent = '';
+  updateSoundBtn_();
   updateStaffBadge_();
+  const m = $('manualId');
+  if (m && !m.value) m.focus();
 }
 
 function showLockedUI_(errMsg) {
@@ -303,6 +406,7 @@ function closeExpiredOverlay() {
 function confirmExpiredEntry() {
   const ctx = pendingExpired;
   closeExpiredOverlay();
+  unlockAudio_();
   if (ctx) recordAttendance(ctx.id, true);
 }
 
@@ -347,10 +451,12 @@ async function recordAttendance(rawId, allowExpiredEntry = false) {
       banner.style.borderColor = '#c81e1e';
       banner.style.color = '#991b1b';
       banner.textContent = `⛔ ${name} — اشتراك منتهي`;
+      playScanFeedback_('warn');
       return;
     }
 
     if (!data || !data.ok) {
+      playScanFeedback_('err');
       if (data && /جلسة Google|غير مصرح/.test(String(data.error || ''))) {
         return signOutGoogle(), showLockedUI_(data.error);
       }
@@ -364,6 +470,8 @@ async function recordAttendance(rawId, allowExpiredEntry = false) {
     const info = data.swimmer || {};
     const name = data.swimmerName || info.fullName || ('#' + swimmerId);
     const isDeferred = data.status === 'مؤجل';
+    playScanFeedback_(isDeferred ? 'warn' : 'ok');
+
     banner.style.background = isDeferred ? '#fffbeb' : '#ecfdf5';
     banner.style.borderColor = isDeferred ? '#f59e0b' : '#10b981';
     banner.style.color = isDeferred ? '#92400e' : '#065f46';
@@ -385,6 +493,7 @@ async function recordAttendance(rawId, allowExpiredEntry = false) {
         </div>
       </div>`;
   } catch (err) {
+    playScanFeedback_('err');
     banner.style.background = '#fef2f2';
     banner.style.borderColor = '#c81e1e';
     banner.style.color = '#991b1b';
@@ -395,6 +504,7 @@ async function recordAttendance(rawId, allowExpiredEntry = false) {
 }
 
 function submitManual() {
+  unlockAudio_();
   recordAttendance($('manualId').value, false);
 }
 
@@ -413,6 +523,7 @@ async function stopCam() {
 async function toggleCam() {
   if (!googleIdToken) return showLockedUI_('سجّل الدخول أولاً.');
   if (camRunning) return stopCam();
+  unlockAudio_();
   const btn = $('btnCam');
   try {
     html5Qr = new Html5Qrcode('reader');
@@ -439,6 +550,7 @@ async function toggleCam() {
 
 function scanFile(input) {
   if (!googleIdToken) return showLockedUI_('سجّل الدخول أولاً.');
+  unlockAudio_();
   const file = input.files && input.files[0];
   if (!file) return;
   const r = new FileReader();
@@ -452,7 +564,10 @@ function scanFile(input) {
       const data = ctx.getImageData(0, 0, c.width, c.height);
       const code = window.jsQR ? jsQR(data.data, c.width, c.height, { inversionAttempts: 'attemptBoth' }) : null;
       if (code && code.data) recordAttendance(code.data, false);
-      else toast('تعذر قراءة رمز QR من الصورة');
+      else {
+        playScanFeedback_('err');
+        toast('تعذر قراءة رمز QR من الصورة');
+      }
     };
     img.src = r.result;
   };
@@ -461,6 +576,7 @@ function scanFile(input) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  updateSoundBtn_();
   const params = new URLSearchParams(location.search);
   const sess = params.get('session');
   if (sess && [...$('sessionSel').options].some(o => o.value === sess)) {
